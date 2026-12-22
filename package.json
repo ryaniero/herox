@@ -1,1 +1,20 @@
-{"name":"herox","version":"1.0.0","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=20.12"},"dependencies":{"pg":"^8.13.0"}}
+{
+  "name": "herox",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 test/engine.test.js test/api.test.js test/e2e.test.js",
+    "screenshots": "node scripts/screenshots.js",
+    "check:google": "node scripts/check-google.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

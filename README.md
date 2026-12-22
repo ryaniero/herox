@@ -1,15 +1,33 @@
 # HeroX
 
+[![Tests](https://github.com/ryaniero/herox/actions/workflows/test.yml/badge.svg)](https://github.com/ryaniero/herox/actions/workflows/test.yml)
+
 Delivery planning, dispatch and live driver tracking for a small fleet in Singapore. One Node server, no build step.
 
-## Status: phase 1
+![Planning board: jobs on the left, two drivers' routes on a map of Singapore, and stop times on the right](docs/plan.png)
+
+| Driver's phone | Results |
+| --- | --- |
+| <img src="docs/driver.png" width="260" alt="Driver screen with the next stop and its actions"> | <img src="docs/results.png" width="560" alt="Results page with on-time rate, totals by driver and an activity log"> |
+
+Screenshots use made-up sample data and the built-in map, which is what you see before adding Google keys.
+
+## Status: phase 2 in progress
 
 A working build, not a production service. It ships with made-up sample data and has no live customers.
 
 - **Built:** route planning by time window, capacity and shift; dispatcher board; driver screen with signature and photo proof; live GPS; Google map, traffic times and address lookup; role-based access; Postgres or file storage.
-- **Tested:** the full dispatcher-to-driver flow in two browsers, on file storage and Postgres, with Google's services simulated.
+- **Tested on every push:** route planning rules, access control, and the full dispatcher-to-driver flow in two browsers, on file storage and Postgres. Google's services are simulated.
 - **Not yet tested:** real Google keys, physical phones, or a hosted deployment.
-- **Next:** automated tests in this repo, a native driver app for background tracking, and customer tracking links.
+
+**Phase 2**
+
+- [x] Screenshots
+- [x] Automated tests on every push
+- [ ] Trial with real Google keys and a physical phone
+- [ ] Hosted demo
+
+**Later:** a native driver app for background tracking, a queue for updates made without signal, and customer tracking links.
 
 HeroX is a working name. This project is not affiliated with HeroX PBC or herox.com.
 
@@ -31,6 +49,8 @@ In Google Cloud, create a project with billing, then:
 3. Create a **server key**. Restrict it to the Routes and Geocoding APIs. It never leaves the server.
 4. Create a **map ID** (Map Management, type JavaScript).
 5. Put all three in `.env`. Set a budget alert and daily quotas in Google Cloud as well.
+
+Run `npm run check:google` to confirm the server key works with the Routes and Geocoding APIs.
 
 ## 3. Put it online for drivers
 
@@ -57,6 +77,16 @@ Use a plan that doesn't sleep when idle, and run one instance only.
 - Tell drivers what is tracked and when, and get their agreement. Singapore's PDPA covers customer and driver data.
 - Set up database backups.
 - With `DATABASE_CA` unset, the database connection is encrypted but the server's certificate isn't checked. Download the CA file from your provider and set its path.
+
+## Tests
+
+```
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Set `TEST_DATABASE_URL` to test against Postgres. Use a throwaway database: the tests delete the `herox` schema. `npm run screenshots` regenerates the images above.
 
 ## Files
 

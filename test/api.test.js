@@ -1,0 +1,20 @@
+const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), { start, PASSWORD } = require('./helpers');
+let s, boss, mei, sam; const DAY = '2030-01-15', job = o => ({ date: DAY, customer: 'Test', address: 'Test', status: 'open', at: {}, ...o });
+const write = (path, op, data, c = boss) => s.call('/api/write', { path, op, data }, c), get = (path, c) => s.call('/api/get?path=' + path, undefined, c);
+const driver = async id => { const l = await s.call('/api/link', { driver: id }, boss); return (await s.call(l.json.path)).cookie; };
+before(async () => {
+  s = await start(); boss = (await s.call('/api/login', { password: PASSWORD })).cookie;
+  for (const id of ['mei', 'sam']) await write('drivers/' + id, 'set', { name: id, cap: 10 }); for (const id of ['m1', 'm2', 's1']) await write('jobs/' + id, 'set', job());
+  await write('plans/' + DAY, 'set', { routes: { mei: ['m1', 'm2'], sam: ['s1'] }, sent: { mei: 1 } }); mei = await driver('mei'); sam = await driver('sam');
+});
+after(() => s.stop());
+test('a wrong password and a missing session are refused', async () => { assert.equal((await s.call('/api/login', { password: 'nope' })).status, 401); assert.equal((await get('jobs')).status, 401); assert.equal((await get('jobs', boss + 'x')).status, 401); });
+test('posts from another site are refused', async () => { const r = await fetch(s.url + '/api/login', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' }); assert.equal(r.status, 403); });
+test('a driver sees only their own released stops', async () => { assert.deepEqual((await get('jobs', mei)).json.docs.map(d => d[0]), ['m1', 'm2']); assert.deepEqual((await get('jobs', sam)).json.docs, []); assert.deepEqual((await get('drivers', mei)).json.docs.map(d => d[0]), ['mei']); assert.deepEqual(Object.keys((await get('plans/' + DAY, mei)).json.doc.routes), ['mei']); });
+test('a driver cannot change plans, drivers, or someone else’s stop', async () => { assert.equal((await write('plans/' + DAY, 'update', { sent: { sam: 1 } }, mei)).status, 403); assert.equal((await write('drivers/mei', 'update', { cap: 99 }, mei)).status, 403); assert.equal((await write('jobs/s1', 'update', { status: 'enroute', at: { enroute: 1 } }, mei)).status, 403); assert.equal((await s.call('/api/link', { driver: 'sam' }, mei)).status, 403); });
+test('stops move forward one step at a time, and extra fields are dropped', async () => { assert.equal((await write('jobs/m1', 'update', { status: 'done', at: { closed: 9 } }, mei)).status, 403); assert.equal((await write('jobs/m1', 'update', { status: 'enroute', at: { enroute: 5 }, cod: 0, customer: 'Hacked' }, mei)).status, 200); const d = (await get('jobs/m1', boss)).json.doc; assert.equal(d.status, 'enroute'); assert.equal(d.customer, 'Test'); assert.equal(d.driver, 'mei'); });
+test('positions reach dispatchers only', async () => { assert.equal((await s.call('/api/pos', { lat: 1.3, lng: 103.8 }, mei)).status, 200); assert.equal((await s.call('/api/pos', undefined, boss)).json[0].driver, 'mei'); assert.deepEqual((await s.call('/api/pos', undefined, sam)).json, []); assert.equal((await s.call('/api/pos', { lat: 999, lng: 0 }, mei)).status, 400); });
+test('the signing secret is never readable', async () => { assert.equal((await get('secret/main', boss)).status, 400); });
+test('data and sessions survive a restart', async () => { await s.down(); await s.up(); assert.equal((await get('jobs/m1', boss)).json.doc.status, 'enroute'); });
+test('replacing a link signs the driver out', async () => { await s.call('/api/link', { driver: 'mei', reset: true }, boss); assert.equal((await get('jobs', mei)).status, 401); });
+test('ten wrong passwords lock sign-in', async () => { let r; for (let i = 0; i < 11; i++) r = await s.call('/api/login', { password: 'nope' }); assert.equal(r.status, 429); });
