@@ -10,11 +10,11 @@ Delivery planning, dispatch and live driver tracking for a small fleet in Singap
 | --- | --- |
 | <img src="docs/driver.png" width="260" alt="Driver screen with the next stop and its actions"> | <img src="docs/results.png" width="560" alt="Results page with on-time rate, totals by driver and an activity log"> |
 
-Screenshots use made-up sample data and the built-in map, which is what you see before adding Google keys.
+Screenshots use the sample day: a real 24-stop list with every name, address and contact detail removed. Only the general area of each stop is kept; time windows, loads and drivers are made up. They show the built-in map, which is what you see before adding Google keys.
 
 ## Status: phase 2 in progress
 
-A working build, not a production service. It ships with made-up sample data and has no live customers.
+A working build, not a production service. It ships with an anonymised sample day and has no live customers.
 
 - **Built:** route planning by time window, capacity and shift; dispatcher board; driver screen with signature and photo proof; live GPS; Google map, traffic times and address lookup; role-based access; Postgres or file storage.
 - **Tested on every push:** route planning rules, access control, and the full dispatcher-to-driver flow in two browsers, on file storage and Postgres. Google's services are simulated.
@@ -39,6 +39,10 @@ HeroX is a working name. This project is not affiliated with HeroX PBC or herox.
 4. Open http://localhost:3000 and sign in.
 
 It works before you add Google keys: you get the built-in map and estimated times.
+
+### Your own jobs
+
+Plan > Import takes a CSV, or rows pasted from a spreadsheet. A plain contact list works: `Title`, `Name`, `Address Line 1`, `Address Line 2`, `Postal Code`. Add `from`, `to`, `load`, `phone` and `notes` columns if you have them. Keep customer lists out of this repo; `.gitignore` blocks spreadsheets.
 
 ## 2. Turn on Google Maps
 

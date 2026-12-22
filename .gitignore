@@ -1,3 +1,7 @@
 node_modules/
 .env
 data/
+# customer lists never belong in this repo
+*.xlsx
+*.csv
+*.tsv
