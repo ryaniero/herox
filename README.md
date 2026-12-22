@@ -2,6 +2,17 @@
 
 Delivery planning, dispatch and live driver tracking for a small fleet in Singapore. One Node server, no build step.
 
+## Status: phase 1
+
+A working build, not a production service. It ships with made-up sample data and has no live customers.
+
+- **Built:** route planning by time window, capacity and shift; dispatcher board; driver screen with signature and photo proof; live GPS; Google map, traffic times and address lookup; role-based access; Postgres or file storage.
+- **Tested:** the full dispatcher-to-driver flow in two browsers, on file storage and Postgres, with Google's services simulated.
+- **Not yet tested:** real Google keys, physical phones, or a hosted deployment.
+- **Next:** automated tests in this repo, a native driver app for background tracking, and customer tracking links.
+
+HeroX is a working name. This project is not affiliated with HeroX PBC or herox.com.
+
 ## 1. Try it on your PC
 
 1. Install Node 20.12 or newer.
@@ -25,7 +36,7 @@ In Google Cloud, create a project with billing, then:
 
 Phones only share GPS with HTTPS sites, so drivers need a hosted copy.
 
-1. Push this folder to a **private** GitHub repo. `.env` is already ignored.
+1. Fork or push this repo to your own GitHub account. `.env` is ignored; never commit it.
 2. In Render, choose New > Blueprint and pick the repo. `render.yaml` sets it up in Singapore. Any host that runs one always-on Node process works too; a `Dockerfile` is included.
 3. Set `DATABASE_URL` to a Postgres connection string, such as Supabase's session pooler. Without it, most hosts erase your data on every deploy.
 4. Add the site's address to the browser key's restriction.
