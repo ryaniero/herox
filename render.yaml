@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: herox
+    runtime: node
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    numInstances: 1
+    envVars:
+      - { key: DISPATCH_PASSWORD, sync: false }
+      - { key: GOOGLE_BROWSER_KEY, sync: false }
+      - { key: GOOGLE_SERVER_KEY, sync: false }
+      - { key: GOOGLE_MAP_ID, sync: false }
+      - { key: DATABASE_URL, sync: false }

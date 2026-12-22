@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>HeroX</title>
+<meta name="claude:search" content="A live delivery planning and dispatch board for a small fleet in Singapore. Dispatchers add or import jobs, auto-plan routes on a map by time window and vehicle capacity, and release them to drivers. Drivers work through their stops and capture proof of delivery, and every screen updates as it happens. Laid out for phones as well as desktop. Also called a route planner, delivery management system or last-mile logistics app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="HeroX"><meta name="theme-color" content="#0c4650">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bar:#0c4650;--bg:#ffffff;--panel:#ffffff;--ink:#14262b;--mute:#54686d;--line:#d5dfe0;--soft:#edf4f4;--sea:#a9d5dc;--land:#f8f7f2;--edge:#d3d2c6;--hot:#d93a14;--ok:#11734f;--act:#d93a14}
+:root[data-theme=dark]{--bg:#0e1d21;--panel:#13272c;--ink:#e8f1f1;--mute:#9db3b6;--line:#274148;--soft:#1a333a;--sea:#0a2a33;--land:#1d3a40;--edge:#31545b;--hot:#ff7a55;--ok:#62cfa0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d21;--panel:#13272c;--ink:#e8f1f1;--mute:#9db3b6;--line:#274148;--soft:#1a333a;--sea:#0a2a33;--land:#1d3a40;--edge:#31545b;--hot:#ff7a55;--ok:#62cfa0}}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}button,a,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{-webkit-user-select:none;user-select:none}.list,.page,dialog{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Overpass,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,p{margin:0}h2{font-size:19px;line-height:1.2}h3{font-size:16px}small,.m{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;min-height:44px;padding:6px 14px;font-weight:600}
+@media(hover:hover){button:hover{background:var(--soft)}}button:active{background:var(--soft)}button:disabled{opacity:.45;cursor:default}
+button.p{background:var(--act);border-color:var(--act);color:#fff}button.p:hover,button.p:active{background:#bb2f0e}
+button.q{border-color:transparent;background:none;padding:6px 10px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid #2b9fb3;outline-offset:1px}[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.g{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:6px 14px;padding:8px 16px;flex-wrap:wrap;flex:none}
+header h1{font-size:21px;font-weight:800;line-height:1.1}header button{background:none;border-color:transparent;color:#fff}header button:hover{background:#ffffff22}
+nav{display:flex}nav button{padding:6px 11px;border-radius:0;border-bottom:3px solid transparent}nav [aria-current=page]{border-bottom-color:#ff9b7d}
+#day{display:flex;align-items:center}#day input{background:#ffffff1c;border-color:#ffffff40;color:#fff;color-scheme:dark;width:150px}#day button{padding:6px 12px}
+#live{font-size:14px;display:flex;align-items:center;gap:7px}#live i{width:9px;height:9px;border-radius:9px;background:#ffb59f}#live.on i{background:#6fe3b1}
+#ppl{margin-left:auto;display:flex;gap:6px;--claude-color:#fff}
+main{flex:1;min-height:0;position:relative}
+</style>
+<header><h1>HeroX</h1><nav aria-label="Views"><button data-v="plan">Plan</button><button data-v="drive">Driver</button><button data-v="results">Results</button><button data-v="fleet">Fleet</button></nav>
+<div id="day"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Delivery date"><button id="next" aria-label="Next day">›</button></div>
+<div id="live" role="status"><i></i><span>Connecting</span></div><div id="ppl"></div></header>
+<main>
+<style>
+#plan{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr) 360px}
+.col{display:flex;flex-direction:column;min-height:0;background:var(--panel);overflow:hidden}
+.top{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px;flex:none}.list{overflow:auto;flex:1;min-height:0}
+#mapbox{position:relative;background:var(--sea);overflow:hidden}#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#map.pin{cursor:crosshair}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:4px}.zoom button{width:44px;padding:0}
+#note{position:absolute;left:12px;bottom:10px;right:12px;font-size:13px;line-height:1.3;color:var(--ink);pointer-events:none}#note span{background:var(--panel);padding:3px 6px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}#note a{pointer-events:auto;color:inherit}
+#pinbar{position:absolute;left:12px;right:68px;top:12px;background:var(--bar);color:#fff;padding:10px 14px;border-radius:6px}#pinbar button{color:#fff;background:none;border-color:#ffffff80}
+.job{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;width:100%;border-radius:0;border-width:0 0 1px;font-weight:400;background:none}
+.job:hover,.job.sel{background:var(--soft)}.job b{font-weight:700}.job .t{font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.tag{font-size:13px;font-weight:600}.late{color:var(--hot);font-weight:700}.good{color:var(--ok);font-weight:700}
+.rt{border-bottom:1px solid var(--line)}.rt.over{background:var(--soft);outline:2px dashed var(--ink);outline-offset:-4px}
+.rh{color:#fff;padding:9px 14px;display:grid;gap:1px}.rh .row{justify-content:space-between;flex-wrap:nowrap}.rh button{background:#fff;color:#14262b;border:0;min-height:36px;padding:4px 12px}
+.stop{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 14px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:400}
+.stop.sel{background:var(--soft)}.stop.drop{border-top:3px solid var(--hot)}.n{width:26px;height:26px;border-radius:26px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;line-height:1}
+.stop .e{font-variant-numeric:tabular-nums;text-align:right;font-weight:700;line-height:1.2}.empty{padding:22px 16px;display:grid;gap:12px;justify-items:start}
+#tabs{display:none}
+@media(max-width:1080px){#plan{grid-template-columns:1fr 1fr;grid-template-rows:42% minmax(0,1fr)}#mapbox{grid-column:1/3;grid-row:1}#jobs{border-right:1px solid var(--line)}}
+</style>
+<section id="plan" data-tab="jobs">
+<div class="col" id="jobs"><div class="top"><div class="row"><h2 class="g" id="jh">Jobs</h2><button id="imp">Import</button><button class="p" id="add">Add job</button></div>
+<div class="row" style="flex-wrap:nowrap"><input id="q" type="search" placeholder="Search jobs" aria-label="Search jobs"><select id="flt" aria-label="Filter jobs" style="width:150px;flex:none"><option value="un">Unplanned</option><option value="all">All jobs</option><option value="go">On route</option><option value="done">Delivered</option><option value="failed">Failed</option><option value="late">Late risk</option></select></div></div><div class="list" id="jl"></div></div>
+<div id="mapbox"><svg id="map" role="img" aria-label="Map of Singapore with job stops and driver routes"><g id="base"></g><g id="over"></g></svg><div id="gmap" class="gmap" hidden></div>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Fit stops">Fit</button></div>
+<div id="pinbar" class="row" hidden><span class="g">Tap the map where this stop is.</span><button id="pincancel">Cancel</button></div>
+<div id="note"><span>Van positions are estimated from the last status update, not GPS. Areas: data.gov.sg. Rail: sgraildata.</span></div></div>
+<div id="tabs"><button data-t="jobs">Jobs</button><button data-t="routes">Routes</button><button data-t="map">Map</button></div>
+<div class="col" id="routes"><div class="top"><div class="row"><h2 class="g">Routes</h2><button id="undo" disabled>Undo</button><button class="p" id="auto">Auto-plan</button></div>
+<div class="row" style="flex-wrap:nowrap"><select id="scope" aria-label="What to plan"><option value="new">Add unplanned</option><option value="all">Replan all</option></select><select id="goal" aria-label="Planning goal"><option value="short">Least driving</option><option value="even">Even workload</option></select></div><small id="sum"></small></div><div class="list" id="rl"></div></div>
+</section>
+<style>
+.page{height:100%;overflow:auto;padding:22px max(16px,4vw) 60px}.page>*{max-width:1180px;margin-inline:auto}
+.drv{max-width:540px!important;display:grid;gap:14px}.now{border-radius:10px;overflow:hidden;border:1px solid var(--line)}.now>div{padding:16px}.now .hd{color:#fff}.now .hd b{font-size:32px;line-height:1.05;display:block;margin:4px 0}
+.big button,.big a{width:100%;min-height:54px;font-size:18px}.big{display:grid;gap:10px}
+a.b{display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;color:inherit;text-decoration:none;font-weight:600;min-height:44px;padding:6px 14px}
+.gmap{width:100%;height:100%}#dmap{height:240px;border-radius:10px}#dbox{margin-bottom:16px}#dgps{border:1px solid var(--line);border-radius:10px;padding:12px 14px;flex-wrap:nowrap}.gp{min-width:26px;height:26px;border-radius:26px;border:2px solid #fff;color:#fff;font:700 14px/22px Overpass,sans-serif;text-align:center;padding:0 5px;transform:translateY(50%);box-shadow:0 1px 4px #0006}.gp.sel{outline:3px solid #14262b}.gv{color:#fff;font:700 14px/1 Overpass,sans-serif;padding:7px 9px 5px;border:2px solid #fff;border-radius:6px;box-shadow:0 2px 8px #0007}.gv.old{opacity:.6}.driver nav{display:none}.driver main{margin-bottom:0!important}.driver #ppl{display:flex!important}.driver #ppl button{white-space:nowrap;padding-inline:4px}.driver #prev,.driver #next{display:none}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--bar);color:#fff;border-radius:10px;padding:20px 8px;margin-block:16px 26px}.kp div{padding-inline:16px}.kp b{font-size:clamp(30px,5vw,48px);line-height:1;display:block;font-weight:800}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
+.ev{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:1fr 1fr;row-gap:18px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:8em minmax(0,1fr)}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+<section id="drive" class="page" hidden><div id="dbox" class="drv" hidden><div id="dmap" class="gmap" hidden></div><div id="dgps" class="row"></div></div><div id="dbody"></div></section><section id="results" class="page" hidden></section><section id="fleet" class="page" hidden></section>
+</main>
+<style>
+dialog{border:0;border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100% - 24px);box-shadow:0 12px 50px #0006}dialog::backdrop{background:#04191dA6}
+dialog form,.dlg{padding:18px;display:grid;gap:12px}dialog label{display:grid;gap:3px;font-size:14px;font-weight:600}dialog label input,dialog label select,dialog label textarea{font-size:16px;font-weight:400}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.err{color:var(--hot);font-weight:600}
+#sig{width:100%;height:150px;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;display:block}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14262b;color:#fff;padding:12px 18px;border-radius:8px;max-width:92vw;z-index:50;box-shadow:0 6px 24px #0005}
+dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;margin:0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+</style>
+<style>
+/* phones: portrait, or landscape with little height */
+@media(max-width:600px){
+header{flex-wrap:nowrap;padding:5px 12px;gap:8px}header h1{font-size:24px}#day{margin-left:auto}#day input{width:132px;padding-inline:8px}#day input::-webkit-calendar-picker-indicator{margin-left:2px}#day button{width:44px;padding:0;font-size:24px}#live span,#ppl{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bar);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{flex:1;min-height:56px;padding:4px;border-bottom:0;border-top:3px solid transparent}nav [aria-current=page]{border-top-color:#ff9b7d;background:#ffffff1c}
+main{margin-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+#plan{display:flex;flex-direction:column}#tabs{display:flex;flex:none;border-bottom:1px solid var(--line);background:var(--panel)}#tabs button{flex:1;border:0;border-radius:0;min-height:46px}#tabs [aria-pressed=true]{box-shadow:inset 0 -3px var(--act)}
+#tabs{order:0}#mapbox{order:1;flex:0 0 30%}#plan .col{order:2;flex:1}#plan[data-tab=jobs] #routes,#plan[data-tab=routes] #jobs,#plan[data-tab=map] .col{display:none}#plan[data-tab=map] #mapbox{flex:1}#plan:not([data-tab=map]) #note{display:none}#plan:not([data-tab=map]) .zoom button:not(#zf){display:none}
+.top{padding:10px 12px}.page{padding:16px 14px 28px}.rh button{min-height:44px}.stop{min-height:56px}
+dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92%;max-height:92dvh}dialog form,.dlg{padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}dialog form>button.p{position:sticky;bottom:0;min-height:52px;box-shadow:0 0 0 16px var(--panel)}#sig{height:190px}
+#toast{bottom:calc(68px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:none}
+}
+@media(max-width:350px){header{padding-inline:8px;gap:4px}header h1{font-size:20px}#day input{width:134px;padding-inline:5px;font-size:16px}#day input::-webkit-calendar-picker-indicator{display:none}#day button{width:40px}}
+@media(max-height:480px) and (min-width:601px) and (max-width:1080px){header{padding-block:2px;flex-wrap:nowrap}#ppl,#live span{display:none}#plan{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#mapbox{grid-column:1;grid-row:1/3}#jobs,#routes{grid-column:2;grid-row:1/3}#plan[data-tab=jobs] #routes,#plan[data-tab=routes] #jobs,#plan[data-tab=map] #jobs{display:none}#plan .col{padding-top:46px;overflow:auto;display:block}.list{overflow:visible}#tabs{display:flex;position:absolute;right:0;top:0;width:50%;background:var(--panel);z-index:3}#tabs button{flex:1;border:0;border-radius:0}#tabs [data-t=map]{display:none}#tabs [aria-pressed=true]{box-shadow:inset 0 -3px var(--act)}dialog{max-height:96%}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog><datalist id="places"></datalist><div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script src="host.js"></script><script src="gmap.js"></script><script src="geo.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
