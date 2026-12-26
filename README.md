@@ -10,13 +10,13 @@ Delivery planning, dispatch and live driver tracking for a small fleet in Singap
 | --- | --- |
 | <img src="docs/driver.png" width="260" alt="Driver screen with the next stop and its actions"> | <img src="docs/results.png" width="560" alt="Results page with on-time rate, totals by driver and an activity log"> |
 
-Screenshots use the sample day: a real 24-stop list with every name, address and contact detail removed. Only the general area of each stop is kept; time windows, loads and drivers are made up. They show the built-in map, which is what you see before adding Google keys.
+Screenshots use the sample day: a real 24-stop list with every name, address and contact detail removed. Only the general area of each stop is kept; time windows, loads and drivers are made up. The street map is OpenFreeMap, which needs no key. Map data © OpenStreetMap contributors, tiles © OpenMapTiles.
 
 ## Status: phase 2 in progress
 
 A working build, not a production service. It ships with an anonymised sample day and has no live customers.
 
-- **Built:** route planning by time window, capacity and shift; dispatcher board; driver screen with signature and photo proof; live GPS; Google map, traffic times and address lookup; role-based access; Postgres or file storage.
+- **Built:** route planning by time window, capacity and shift; dispatcher board; driver screen with signature and photo proof; live GPS; street map; optional Google traffic times and address lookup; role-based access; Postgres or file storage.
 - **Tested on every push:** route planning rules, access control, and the full dispatcher-to-driver flow in two browsers, on file storage and Postgres. Google's services are simulated.
 - **Not yet tested:** real Google keys, physical phones, or a hosted deployment.
 
@@ -24,6 +24,7 @@ A working build, not a production service. It ships with an anonymised sample da
 
 - [x] Screenshots
 - [x] Automated tests on every push
+- [x] Free street map by default, Google optional
 - [ ] Trial with real Google keys and a physical phone
 - [ ] Hosted demo
 
@@ -38,13 +39,25 @@ HeroX is a working name. This project is not affiliated with HeroX PBC or herox.
 3. Set `DISPATCH_PASSWORD` (10+ characters) in `.env` and start it again.
 4. Open http://localhost:3000 and sign in.
 
-It works before you add Google keys: you get the built-in map and estimated times.
+No map key is needed. You get a full street map from OpenFreeMap, with estimated travel times.
 
 ### Your own jobs
 
 Plan > Import takes a CSV, or rows pasted from a spreadsheet. A plain contact list works: `Title`, `Name`, `Address Line 1`, `Address Line 2`, `Postal Code`. Add `from`, `to`, `load`, `phone` and `notes` columns if you have them. Keep customer lists out of this repo; `.gitignore` blocks spreadsheets.
 
-## 2. Turn on Google Maps
+## 2. Optional: Google Maps
+
+HeroX picks its map in this order:
+
+| Map | When | Adds |
+| --- | --- | --- |
+| Google Maps | Both Google keys are set | Live traffic, road routes and times, address lookup |
+| OpenFreeMap | Default | Street map with no key, bill or usage cap |
+| Built-in outline map | Neither can load | Keeps the board usable |
+
+Google's routes and times are only used with Google's own map. OpenFreeMap's public server is free but comes with no uptime guarantee; set `MAP_STYLE_URL` to use your own. Visitors' browsers fetch tiles from it directly, so it sees their IP address and the area they view, but no job or customer details.
+
+To turn on Google:
 
 In Google Cloud, create a project with billing, then:
 
@@ -72,7 +85,7 @@ Use a plan that doesn't sleep when idle, and run one instance only.
 
 - **Tracking:** the driver presses Share location. The position goes out when they move, at most every 5 seconds, while HeroX is on screen. Only the latest position is kept, in memory, for up to an hour.
 - **Navigation:** opens Google Maps. Phones pause HeroX while another app is in front, so tracking pauses too and resumes on return. Continuous background tracking needs a native app.
-- **Arrival times:** Auto-plan orders stops using straight-line estimates. Google then gives each route its real roads and traffic, and refreshes the route about every 10 minutes while a driver is moving.
+- **Arrival times:** Auto-plan orders stops using straight-line estimates. With Google on, each route then gets its real roads and traffic, and refreshes the route about every 10 minutes while a driver is moving.
 - **Access:** dispatchers share one password. A driver's link opens only their own released stops. Replacing the link signs out their old phones.
 - **Google coordinates:** cleared after 29 days, because Google limits how long they may be stored. The job record stays.
 
@@ -94,4 +107,4 @@ Set `TEST_DATABASE_URL` to test against Postgres. Use a throwaway database: the 
 
 ## Files
 
-`server.js` sign-in, data, live updates, Google calls. `public/engine.js` scheduling and route planning. `public/app.js` screens. `public/gmap.js` Google map. `public/host.js` connects the screens to the server. `public/geo.js` built-in map (planning areas: data.gov.sg; rail: cheeaun/sgraildata).
+`server.js` sign-in, data, live updates, Google calls. `public/engine.js` scheduling and route planning. `public/app.js` screens. `public/omap.js` street map and choice of map. `public/gmap.js` Google map. `public/host.js` connects the screens to the server. `public/geo.js` built-in map (planning areas: data.gov.sg; rail: cheeaun/sgraildata).

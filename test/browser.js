@@ -2,9 +2,10 @@
 const { chromium, devices } = require('playwright');
 const MOCK = `window.google={maps:{importLibrary:async n=>({maps:{Map:class{addListener(){}fitBounds(){}setZoom(){}},Polyline:class{setMap(){}}},marker:{AdvancedMarkerElement:class{constructor(o){Object.assign(this,o);(window.__k=window.__k||new Set()).add(this)}set map(v){if(!v)window.__k?.delete(this)}addListener(){}}}}[n]),TrafficLayer:class{},LatLngBounds:class{extend(){}}}};hxReady();`;
 const noon = () => new Date(new Date(Date.now() + 288e5).toISOString().slice(0, 10) + 'T12:00:00+08:00');
-async function open({ css } = {}) {
-  const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {}), errors = [];
-  const page = async o => { const c = await b.newContext({ timezoneId: 'Asia/Singapore', locale: 'en-SG', ...o }); await c.route('https://fonts.googleapis.com/**', r => css ? r.fulfill({ body: css, contentType: 'text/css' }) : r.abort()); await c.route('https://maps.googleapis.com/**', r => r.fulfill({ body: MOCK, contentType: 'text/javascript' })); const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e))); await p.clock.setSystemTime(noon()); return p; };
+const STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eee' } }] };
+async function open({ css, liveMap } = {}) {
+  const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] } : { args: ['--enable-unsafe-swiftshader'] }), errors = [];
+  const page = async o => { const c = await b.newContext({ timezoneId: 'Asia/Singapore', locale: 'en-SG', ...o }); await c.route('https://fonts.googleapis.com/**', r => liveMap ? r.continue() : css ? r.fulfill({ body: css, contentType: 'text/css' }) : r.abort()); if (!liveMap) await c.route('https://tiles.openfreemap.org/**', r => r.fulfill({ json: STYLE, headers: { 'Access-Control-Allow-Origin': '*' } })); await c.route('https://maps.googleapis.com/**', r => r.fulfill({ body: MOCK, contentType: 'text/javascript' })); const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e))); await p.clock.setSystemTime(noon()); return p; };
   return { errors, close: () => b.close(), desk: () => page({ viewport: { width: 1400, height: 860 } }), phone: () => page({ ...devices['Pixel 7'], geolocation: { latitude: 1.33, longitude: 103.85, accuracy: 8 }, permissions: ['geolocation'] }) };
 }
 async function signIn(p, url, password) { await p.goto(url); await p.fill('#p', password); await p.click('button'); await p.waitForSelector('[data-a=sample]'); }
