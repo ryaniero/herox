@@ -345,7 +345,7 @@ P.addEventListener('dragover', e => { if (!S.drag) return; const r = e.target.cl
 P.addEventListener('drop', e => { const id = S.drag; S.drag = null; clear(); if (!id) return; e.preventDefault(); const r = e.target.closest('.rt'); if (r) moveJob(id, r.dataset.d, e.target.closest('.stop')?.dataset.j); else if (e.target.closest('#jobs') && D.info.has(id)) moveJob(id, null); });
 P.addEventListener('dragend', () => { S.drag = null; clear(); render(); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['plan', 'drive', 'results', 'fleet'].includes(h) && h !== S.view) go(h); });
-if (H) $('#note span').textContent = 'Solid name tags are live GPS. Faded ones are estimated or out of date.';
+if (H) $('#note span').textContent = 'Solid name tags are live GPS. Faded ones are estimates.';
 $('#places').innerHTML = [...PLACES.values()].map(p => `<option value="${esc(p.name)}">`).join('');
 $('#date').value = S.date; const h0 = location.hash.slice(1); if (H?.role === 'driver') S.view = 'drive'; else if (['drive', 'results', 'fleet'].includes(h0)) S.view = h0; else if (phone.matches && S.me) S.view = 'drive';
 addEventListener('offline', () => { status('off', 'No signal'); toast('No signal. Updates won’t save until you’re back online.'); }); addEventListener('online', () => { if (db) { status('on', 'Live'); toast('Back online.'); } });

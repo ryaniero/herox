@@ -21,7 +21,7 @@
         this.up = true; HX.onmap?.(); });
     }
     draw(m) {
-      const list = [{ k: 'depot', p: m.depot, cls: 'gp', text: '', color: '#14262b', title: 'Depot: ' + m.depot.name, z: 1 }, ...m.marks.map(j => ({ k: 'j' + j.id, id: j.id, p: j, cls: 'gp' + (j.sel ? ' sel' : ''), text: j.text, color: j.color, title: j.title, z: j.sel ? 50 : 5 })), ...m.vans.map(v => ({ k: 'v' + v.id, p: v, van: true, cls: 'gv' + (v.live ? '' : ' old'), text: v.name + (v.note ? ', ' + v.note : ''), color: v.color, title: v.name, z: 99 }))], seen = new Set();
+      const list = [{ k: 'depot', p: m.depot, cls: 'gp', text: 'Depot', color: '#14262b', title: 'Depot: ' + m.depot.name, z: 1 }, ...m.marks.map(j => ({ k: 'j' + j.id, id: j.id, p: j, cls: 'gp' + (j.sel ? ' sel' : ''), text: j.text, color: j.color, title: j.title, z: j.sel ? 50 : 5 })), ...m.vans.map(v => ({ k: 'v' + v.id, p: v, van: true, cls: 'gv' + (v.live ? '' : ' old'), text: v.name + (v.note ? ', ' + v.note : ''), color: v.color, title: v.name, z: 99 }))], seen = new Set();
       for (const x of list) { seen.add(x.k); const sig = [x.cls, x.text, x.color, x.title].join('|'); let o = this.marks.get(x.k); if (o && o.sig !== sig) { o.m.remove(); o = null; }
         if (!o) { const e = el(x.cls, x.text, x.color); e.title = x.title; e.style.zIndex = x.z; if (x.id) { e.style.cursor = 'pointer'; e.addEventListener('click', v => { v.stopPropagation(); this.on.mark?.(x.id); }); } o = { sig, m: new lib.Marker({ element: e, anchor: x.van ? 'bottom' : 'center', offset: x.van ? [0, -15] : [0, 0] }).setLngLat([x.p.lng, x.p.lat]).addTo(this.map) }; this.marks.set(x.k, o); }
         else o.m.setLngLat([x.p.lng, x.p.lat]); }

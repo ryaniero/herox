@@ -90,7 +90,7 @@ async function geocode(q) {
 async function tidy() { for (const [p, d] of [...docs]) if (d.geo === 'google' && d.geoAt < Date.now() - 29 * 864e5) await serial(() => store(p, { ...d, lat: null, lng: null, approx: true, geo: null })); }
 
 /* ---------- http ---------- */
-const STYLE = E.MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/bright', TILES = new URL(STYLE).origin, G = !!E.GOOGLE_BROWSER_KEY, g = s => G ? ' ' + s : ''; // Google's hosts are allowed only when its key is set
+const STYLE = E.MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/positron', TILES = new URL(STYLE).origin, G = !!E.GOOGLE_BROWSER_KEY, g = s => G ? ' ' + s : ''; // Google's hosts are allowed only when its key is set
 const CSP = `default-src 'self'; script-src 'self'${g("'unsafe-eval' blob: https://maps.googleapis.com https://*.gstatic.com")}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: ${TILES}${g('https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com')}; connect-src 'self' data: blob: ${TILES}${g('https://*.googleapis.com https://*.google.com https://*.gstatic.com')}; frame-src ${G ? 'https://*.google.com' : "'none'"}; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`;
 const ML = path.join(__dirname, 'node_modules/maplibre-gl'), MLV = JSON.parse(fs.readFileSync(path.join(ML, 'package.json'), 'utf8')).version, zipped = new Map(), gzip = require('util').promisify(require('zlib').gzip);
 async function lib(req, res, name) { // the map library, served from node_modules and cached by version
