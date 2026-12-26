@@ -1,0 +1,24 @@
+name: Live map check
+# Draws HeroX with real OpenFreeMap tiles and keeps the pictures for review.
+on:
+  workflow_dispatch:
+  push:
+    paths: [public/omap.js, scripts/screenshots.js, .github/workflows/screenshots.yml]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env: { CHROME_PATH: /usr/bin/google-chrome, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          mkdir out
+          for s in positron liberty; do MAP_STYLE_URL=https://tiles.openfreemap.org/styles/$s PLAN_ONLY=1 npm run -s screenshots; cp docs/plan.png out/plan-$s.png; done
+          npm run -s screenshots; cp docs/*.png out/
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: out, retention-days: 7 }

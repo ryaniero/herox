@@ -141,7 +141,7 @@ const vanOf = d => { const v = van(d); if (!v) return []; const g = gps(d.id), m
 const model = ds => ({ depot: S.cfg.depot, vans: ds.flatMap(vanOf), routes: ds.filter(d => D.by[d.id].stops.length).map(d => ({ id: d.id, color: d.color, poly: ROUTE.get(d.id)?.poly, pts: [S.cfg.depot, ...D.by[d.id].stops.map(s => s.j), ...(S.cfg.end ? [S.cfg.depot] : [])] })),
   marks: [...(ds.length === 1 && S.view === 'drive' ? [] : D.un.map(j => ({ id: j.id, lat: j.lat, lng: j.lng, color: '#14262b', text: j.type === 'pickup' ? 'P' : '?', title: j.customer, sel: S.sel === j.id }))), ...[...D.info.values()].filter(s => ds.includes(s.d)).map(s => ({ id: s.j.id, lat: s.j.lat, lng: s.j.lng, color: closed(s.j) ? '#6d7f83' : s.d.color, text: s.j.status === 'done' ? '✓' : s.j.status === 'failed' ? '✕' : String(s.n), title: s.j.customer + ', ' + win(s.j), sel: S.sel === s.j.id }))] });
 function drawMap() {
-  if ($('#plan').hidden) return; if (gm?.ready) { map.style.display = 'none'; $('.zoom #zi').hidden = $('.zoom #zo').hidden = true; return gm.draw(model(D.ds)); } const [w, h] = size(), k = vb.w / w; map.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.w * h / w}`);
+  if ($('#plan').hidden) return; if (gm?.ready) { map.style.display = 'none'; $('#zi').hidden = $('#zo').hidden = !gm.zoom; return gm.draw(model(D.ds)); } map.style.display = ''; $('#zi').hidden = $('#zo').hidden = false; const [w, h] = size(), k = vb.w / w; map.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.w * h / w}`);
   const T = (x, y, t, s, a = '') => `<text x="${x}" y="${y}" font-size="${s * k}" text-anchor="middle" ${a}>${esc(t)}</text>`; let o = '';
   for (const a of GEO.areas) if (a[3] / k > a[0].length * 8.5) o += T(a[1], a[2], a[0], 13, 'fill="var(--mute)"');
   for (const d of D.ds) { const p = [S.cfg.depot, ...D.by[d.id].stops.map(s => s.j)]; if (p.length < 2) continue; if (S.cfg.end) p.push(S.cfg.depot);
@@ -162,7 +162,7 @@ addEventListener('pointerup', e => { if (!ptr.delete(e.pointerId) || moved > 5) 
   if (S.pin) { const r = size()[2], k = px(), done = S.pin; S.pin = null; pinUI(); unpin(); done(toLL(vb.x + (e.clientX - r.left) * k, vb.y + (e.clientY - r.top) * k)); return; }
   const g = document.elementFromPoint(e.clientX, e.clientY)?.closest('#map [data-j]'); if (g) showJob(g.dataset.j); });
 map.addEventListener('wheel', e => { e.preventDefault(); const r = size()[2]; zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 250), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-$('#zi').onclick = () => zoom(.7); $('#zo').onclick = () => zoom(1.4); $('#zf').onclick = fit;
+$('#zi').onclick = () => gm?.ready ? gm.zoom(1) : zoom(.7); $('#zo').onclick = () => gm?.ready ? gm.zoom(-1) : zoom(1.4); $('#zf').onclick = fit;
 const ro = new ResizeObserver(() => drawMap()); ro.observe($('#mapbox'));
 const unpin = () => { if (S.tab) { $('#plan').dataset.tab = S.tab; S.tab = null; render(); } };
 const pinUI = () => { $('#pinbar').hidden = !S.pin; map.classList.toggle('pin', !!S.pin); };
@@ -201,7 +201,7 @@ function drawDriveMap() {
   if (window.HXMap && !HXMap.failed) { dm ??= new HXMap.View($('#dmap'), {}); if (dm.ready) { dm.draw(model([d])); const s = ids(d); if (s !== dsig) { dsig = s; const n = r.stops.find(x => !closed(x.j)); dm.fit([gps(d.id) || n?.from || S.cfg.depot, n?.j || S.cfg.depot]); } } }
 }
 if (H) {
-  H.onstate = up => status(up ? 'on' : 'off', up ? 'Live' : 'Reconnecting'); H.onmap = () => { render(); if (S.view === 'plan') fit(); if (window.HXMap?.failed) { map.style.display = ''; $('#zi').hidden = $('#zo').hidden = false; toast('Google Maps refused the key, so the built-in map is showing. Check the key’s website restriction.'); drawMap(); } };
+  H.onstate = up => status(up ? 'on' : 'off', up ? 'Live' : 'Reconnecting'); let wasGoogle = !!window.HXMap?.google; H.onmap = () => { if (wasGoogle && !HXMap.google) { wasGoogle = false; H.google = false; ROUTE.clear(); LEGS.clear(); LIVE.clear(); toast('Google Maps refused the key, so HeroX switched to the free street map. Check the key’s website restriction.'); } render(); if (S.view === 'plan') fit(); };
   let pt; H.onpos = p => { if (p.gone) POS.delete(p.driver); else POS.set(p.driver, p); clearTimeout(pt); pt = setTimeout(() => { if (S.view === 'plan') { if (!S.drag) drawMap(); } }, 300); };
   if (H.role === 'driver') { S.me = H.driver; S.view = 'drive'; document.body.classList.add('driver'); }
   $('#ppl').innerHTML = '<button data-a="signout">Sign out</button>';
