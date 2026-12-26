@@ -4,6 +4,8 @@
 
 Delivery planning, dispatch and live driver tracking for a small fleet in Singapore. One Node server, no build step.
 
+**[Try the live demo](https://herox-demo.onrender.com)**: no sign-up, and you get your own private board. It sleeps when nobody is using it, so the first load can take about a minute.
+
 ![Planning board: jobs on the left, two drivers' routes on a map of Singapore, and stop times on the right](docs/plan.png)
 
 | Driver's phone | Results |
@@ -18,7 +20,7 @@ A working build, not a production service. It ships with an anonymised sample da
 
 - **Built:** route planning by time window, capacity and shift; dispatcher board; driver screen with signature and photo proof; live GPS; street map; optional Google traffic times and address lookup; role-based access; Postgres or file storage.
 - **Tested on every push:** route planning rules, access control, and the full dispatcher-to-driver flow in two browsers, on file storage and Postgres. Google's services are simulated.
-- **Not yet tested:** real Google keys, physical phones, or a hosted deployment.
+- **Not yet tested:** real Google keys or physical phones.
 
 **Phase 2**
 
@@ -27,7 +29,7 @@ A working build, not a production service. It ships with an anonymised sample da
 - [x] Free street map by default, Google optional
 - [ ] Trial with real Google keys and a physical phone
 - [x] Public demo mode, with a private board for every visitor
-- [ ] Demo online
+- [x] [Demo online](https://herox-demo.onrender.com)
 
 **Later:** a native driver app for background tracking, a queue for updates made without signal, and customer tracking links.
 
