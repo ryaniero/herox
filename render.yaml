@@ -1,15 +1,14 @@
+# The public demo: no password, no database, no keys. A private copy of the sample day for every visitor.
+# For the real app, use render.private.yaml instead.
 services:
   - type: web
-    name: herox
+    name: herox-demo
     runtime: node
+    plan: free
     region: singapore
     buildCommand: npm ci --omit=dev
     startCommand: node server.js
     healthCheckPath: /healthz
     numInstances: 1
     envVars:
-      - { key: DISPATCH_PASSWORD, sync: false }
-      - { key: GOOGLE_BROWSER_KEY, sync: false }
-      - { key: GOOGLE_SERVER_KEY, sync: false }
-      - { key: GOOGLE_MAP_ID, sync: false }
-      - { key: DATABASE_URL, sync: false }
+      - { key: DEMO_MODE, value: "1" }

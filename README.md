@@ -26,11 +26,23 @@ A working build, not a production service. It ships with an anonymised sample da
 - [x] Automated tests on every push
 - [x] Free street map by default, Google optional
 - [ ] Trial with real Google keys and a physical phone
-- [ ] Hosted demo
+- [x] Public demo mode, with a private board for every visitor
+- [ ] Demo online
 
 **Later:** a native driver app for background tracking, a queue for updates made without signal, and customer tracking links.
 
 HeroX is a working name. This project is not affiliated with HeroX PBC or herox.com.
+
+## Demo
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ryaniero/herox)
+
+`npm ci`, then `npm run demo`, opens a version anyone can try without a password (on Windows, set `DEMO_MODE=1` in `.env` and run `npm start`). `render.yaml` puts the same demo online.
+
+- Every visitor gets a separate board with the 24-stop day loaded. Boards are held in memory only and deleted after an hour without use.
+- The demo has no database, password, Google keys or photo uploads, so there is nothing real behind it to reach.
+- Its clock starts at 10:00 on every new board, so the day makes sense whenever someone visits.
+- Limits: 200 boards at once and about 1 MB each. Boards also reset when the server restarts or sleeps.
 
 ## 1. Try it on your PC
 
@@ -74,7 +86,7 @@ Run `npm run check:google` to confirm the server key works with the Routes and G
 Phones only share GPS with HTTPS sites, so drivers need a hosted copy.
 
 1. Fork or push this repo to your own GitHub account. `.env` is ignored; never commit it.
-2. In Render, choose New > Blueprint and pick the repo. `render.yaml` sets it up in Singapore. Any host that runs one always-on Node process works too; a `Dockerfile` is included.
+2. In Render, choose New > Blueprint and pick the repo. Set the Blueprint path to `render.private.yaml` (plain `render.yaml` is the public demo). It sets the app up in Singapore. Any host that runs one always-on Node process works too; a `Dockerfile` is included.
 3. Set `DATABASE_URL` to a Postgres connection string, such as Supabase's session pooler. Without it, most hosts erase your data on every deploy.
 4. Add the site's address to the browser key's restriction.
 5. In HeroX, open Fleet > Sign-in link and send each driver theirs.

@@ -4,13 +4,15 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const COLORS = ['#0b6e99', '#b3361a', '#5b4bb5', '#1b7a4b', '#a4286a', '#8a5a00', '#3b5163', '#007a7a'];
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const today = () => ymd(new Date());
+const clock = () => H?.demo ? midnight(H.demo.date) + 36e6 + Date.now() - H.demo.born : Date.now(); // the demo's day always starts at 10:00
+const today = () => ymd(new Date(clock()));
 const shift = (s, n) => { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); };
 const midnight = s => { const [y, m, d] = s.split('-').map(Number); return +new Date(y, m - 1, d); };
 const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches, phone = matchMedia('(max-width:600px)');
 const H = window.HX || null, POS = new Map(); // H is set only on a self-hosted server
+if (H?.demo) H.demo.born = Date.now() - H.demo.age;
 const S = { view: 'plan', date: today(), jobs: new Map(), drivers: new Map(), plan: { routes: {}, sent: {} }, cfg: CFG, sel: null, me: ls.get('hd-me'), ready: false, mode: 'wait', undo: [], pin: null, drag: null };
-const stamp = () => Math.round((Date.now() - midnight(S.date)) / 6000) / 10; // minutes since midnight of the open date
+const stamp = () => Math.round((clock() - midnight(S.date)) / 6000) / 10; // minutes since midnight of the open date
 const nowMin = () => S.date === today() ? stamp() : null;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const money = n => '$' + Number(n || 0).toFixed(2);
@@ -57,6 +59,7 @@ async function boot() {
     db.doc('settings/main').onSnapshot(x => { S.cfg = { ...CFG, ...(x.exists ? x.data() : {}) }; render(); }, dead);
     openDay();
   }
+  if (H?.demo && H.role === 'dispatch') Promise.all(['jobs', 'drivers'].map(p => H.api('/api/get?path=' + p))).then(r => { if (r.every(x => !x.docs.length)) sample(); }).catch(() => {});
   if (H?.role === 'driver' && share.on) startShare(); assets = await use('assets'); dl = await use('downloads'); render();
 }
 
@@ -204,7 +207,8 @@ if (H) {
   H.onstate = up => status(up ? 'on' : 'off', up ? 'Live' : 'Reconnecting'); let wasGoogle = !!window.HXMap?.google; H.onmap = () => { if (wasGoogle && !HXMap.google) { wasGoogle = false; H.google = false; ROUTE.clear(); LEGS.clear(); LIVE.clear(); toast('Google Maps refused the key, so HeroX switched to the free street map. Check the key’s website restriction.'); } render(); if (S.view === 'plan') fit(); };
   let pt; H.onpos = p => { if (p.gone) POS.delete(p.driver); else POS.set(p.driver, p); clearTimeout(pt); pt = setTimeout(() => { if (S.view === 'plan') { if (!S.drag) drawMap(); } }, 300); };
   if (H.role === 'driver') { S.me = H.driver; S.view = 'drive'; document.body.classList.add('driver'); }
-  $('#ppl').innerHTML = '<button data-a="signout">Sign out</button>';
+  $('#ppl').innerHTML = '<button data-a="signout">' + (H.demo ? 'Leave demo' : 'Sign out') + '</button>';
+  if (H.demo) { $('#demo').hidden = false; $('#demo').innerHTML = H.role === 'driver' ? '<span>Demo: you’re the driver. Tap through the stops and watch the planning board change.</span>' : '<span class="wide"><b>Your private demo.</b> Press Auto-plan, release a route, then open the driver screen beside this one.</span><span class="slim"><b>Demo.</b> Routes: Auto-plan, Release. Then tap Driver.</span><a class="wide" href="/#drive" target="_blank">Open driver screen</a><button data-a="restart">Start over</button>'; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { awake(); if (share.on && watch != null) { navigator.geolocation.clearWatch(watch); watch = null; startShare(); } render(); } });
 }
 async function driverLink(id, reset) { try { const x = await H.api('/api/link', { driver: id, reset }), u = location.origin + x.path; openDlg(`<div class="dlg"><div class="row"><h2 class="g" id="dt">Sign-in link for ${esc(S.drivers.get(id)?.name)}</h2><button class="q" data-a="close">Close</button></div><p>Send this only to them. Whoever opens it is signed in as this driver for 30 days.</p><input id="lk" readonly value="${esc(u)}"><div class="row"><button class="p" id="lc">Copy link</button><button id="lr">Replace link</button></div><small>Replacing it signs out every phone that used the old one.</small></div>`); $('#lc').onclick = () => navigator.clipboard.writeText(u).then(() => toast('Link copied.'), () => $('#lk').select()); $('#lr').onclick = e => { if (e.target.textContent === 'Replace link') e.target.textContent = 'Confirm replace'; else driverLink(id, true); }; } catch { toast('The link couldn’t be created. Try again.'); } }
@@ -313,18 +317,20 @@ async function exportCsv() {
   try { await navigator.clipboard.writeText(s); toast('CSV copied. Paste it into a spreadsheet.'); } catch { toast('Export isn’t available in this view.'); }
 }
 async function sample() {
+  const all = [], go2 = p => H ? (all.push(p), true) : p; // your own server takes these side by side
   let base = 600; const n = nowMin(); if (n != null) { if (n > 1170) { S.date = shift(S.date, 1); openDay(); await wait(db ? 1500 : 0); } else base = Math.max(570, Math.ceil(n / 15) * 15 + 15); }
   const evening = Math.min(1410, Math.max(1080, base + 270)), room = evening - base;
-  if (!S.drivers.size) for (const [i, d] of [['Driver 1', 'Van', 12], ['Driver 2', 'Van', 12], ['Driver 3', 'Motorbike', 6]].entries()) await write('drivers/sample' + i, 'set', { name: d[0], vehicle: d[1], cap: d[2], phone: '', start: 540, end: 1430, on: true, color: COLORS[i], sample: true });
+  if (!S.drivers.size) for (const [i, d] of [['Driver 1', 'Van', 12], ['Driver 2', 'Van', 12], ['Driver 3', 'Motorbike', 6]].entries()) await go2(write('drivers/sample' + i, 'set', { name: d[0], vehicle: d[1], cap: d[2], phone: '', start: 540, end: 1430, on: true, color: COLORS[i], sample: true }));
   const N = ['Orchard Boulevard', 'Napier', 'Holland Village', 'Napier', 'Orchard Boulevard', 'Napier', 'Holland Village', 'Farrer Road', 'Napier', 'Holland Village', 'Farrer Road', 'Farrer Road', 'King Albert Park', 'King Albert Park', 'Beauty World', 'Sixth Avenue', 'Sixth Avenue', 'Sixth Avenue', 'Novena', 'Sixth Avenue', 'Novena', 'Somerset', 'Orchard', 'Bugis']; // a real 24-stop list with every personal detail removed: general area only
-  for (const [i, p] of N.entries()) { const q = place(p), s = Math.round(room * [0, .1, .2, .35][i % 4] / 15) * 15, a = base + s, r = (i * 7) % 5, u = i % 3 - 1; if (!await write('jobs/' + uid(), 'set', { date: S.date, customer: 'Stop ' + String(i + 1).padStart(2, '0'), address: `${p} area`, phone: '', type: 'delivery', from: a, to: Math.min(evening, a + Math.max(105, Math.round(room * .45 / 15) * 15)), service: 5, load: 1, cod: 0, ref: '', notes: '', lat: +(q.lat + (r - 2) * .0022 + u * .0012).toFixed(5), lng: +(q.lng + (2 - r) * .0016 + u * .0034).toFixed(5), approx: true, status: 'open', at: {}, sample: true })) return; }
+  for (const [i, p] of N.entries()) { const q = place(p), s = Math.round(room * [0, .1, .2, .35][i % 4] / 15) * 15, a = base + s, r = (i * 7) % 5, u = i % 3 - 1; if (!await go2(write('jobs/' + uid(), 'set', { date: S.date, customer: 'Stop ' + String(i + 1).padStart(2, '0'), address: `${p} area`, phone: '', type: 'delivery', from: a, to: Math.min(evening, a + Math.max(105, Math.round(room * .45 / 15) * 15)), service: 5, load: 1, cod: 0, ref: '', notes: '', lat: +(q.lat + (r - 2) * .0022 + u * .0012).toFixed(5), lng: +(q.lng + (2 - r) * .0016 + u * .0034).toFixed(5), approx: true, status: 'open', at: {}, sample: true }))) return; }
+  if ((await Promise.all(all)).includes(false)) return;
   toast('Sample day loaded. Press Auto-plan.'); fit();
 }
 
 /* ---------- actions ---------- */
 const go = v => { if (H?.role === 'driver') v = 'drive'; S.view = v; if (location.hash !== '#' + v) location.hash = v; render(); if (v === 'plan') drawMap(); };
 const act = {
-  share: () => share.on ? stopShare() : startShare(), link: b => driverLink(b.dataset.d), async signout() { if (share.on) stopShare(); await H.api('/api/logout', {}).catch(() => {}); location.replace('/'); },
+  share: () => share.on ? stopShare() : startShare(), link: b => driverLink(b.dataset.d), async restart(b) { b.disabled = true; await H.api('/api/demo', { fresh: true }).then(() => location.replace('/'), () => { b.disabled = false; toast('That didn’t work. Try again in a minute.'); }); }, async signout() { if (share.on) stopShare(); await H.api('/api/logout', {}).catch(() => {}); location.replace('/'); },
   close: closeDlg, showall() { $('#flt').value = 'all'; $('#q').value = ''; render(); }, sample(b) { b.disabled = true; sample(); }, newdrv: () => driverForm(), editdrv: b => driverForm(b.dataset.d), cfg: cfgForm, export: exportCsv,
   async send(b) { if (await write('plans/' + S.date, 'update', { sent: { [b.dataset.d]: Date.now() } })) toast(S.drivers.get(b.dataset.d).name + ' can see the route now. Later changes reach them live.'); },
   edit: () => jobForm(S.show), up: () => nudge(-1), down: () => nudge(1),
@@ -348,6 +354,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['p
 if (H) $('#note span').textContent = 'Solid name tags are live GPS. Faded ones are estimates.';
 $('#places').innerHTML = [...PLACES.values()].map(p => `<option value="${esc(p.name)}">`).join('');
 $('#date').value = S.date; const h0 = location.hash.slice(1); if (H?.role === 'driver') S.view = 'drive'; else if (['drive', 'results', 'fleet'].includes(h0)) S.view = h0; else if (phone.matches && S.me) S.view = 'drive';
+if (H?.demo) S.me ||= 'sample0';
 addEventListener('offline', () => { status('off', 'No signal'); toast('No signal. Updates won’t save until you’re back online.'); }); addEventListener('online', () => { if (db) { status('on', 'Live'); toast('Back online.'); } });
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ view: S.view, date: S.date, form: S.form?.() || null }));
 const start = d => { if (d?.view) S.view = d.view; if (d?.date) S.date = d.date; $('#date').value = S.date; render(); let first = true; const r0 = new MutationObserver(() => { if (first && S.jobs.size) { first = false; r0.disconnect(); fit(); } }); r0.observe($('#jl'), { childList: true }); fit(); boot(); if (d?.form && !d.form.id) jobForm(null, d.form.vals); };

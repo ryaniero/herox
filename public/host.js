@@ -11,6 +11,6 @@
   let es, first = true; const listen = () => { es = new EventSource('/api/events'); es.addEventListener('hello', () => { HX.onstate?.(true); if (!first) subs.forEach(s => s.run()); first = false; if (HX.role === 'dispatch') api('/api/pos').then(l => l.forEach(p => HX.onpos?.(p))).catch(() => {}); });
     es.addEventListener('change', e => { const p = JSON.parse(e.data); subs.forEach(s => s.hit(p) && s.run()); }); es.addEventListener('pos', e => HX.onpos?.(JSON.parse(e.data))); es.onerror = () => { HX.onstate?.(false); if (es.readyState === 2) { api('/api/get?path=settings/main').catch(() => {}); setTimeout(listen, 4000); } }; };
   setTimeout(listen, 0);
-  const caps = { db: { doc, collection: c => col(c) }, assets: { upload: b => api('/api/photo', b) }, downloads: { async save({ filename, data }) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + data], { type: 'text/csv' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } } };
+  const caps = { db: { doc, collection: c => col(c) }, assets: HX.demo ? null : { upload: b => api('/api/photo', b) }, downloads: { async save({ filename, data }) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + data], { type: 'text/csv' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } } };
   window.claude = { use: async n => caps[n] || null };
 })();

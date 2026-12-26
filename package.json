@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test --test-concurrency=1 test/engine.test.js test/api.test.js test/e2e.test.js",
+    "demo": "DEMO_MODE=1 node server.js",
+    "test": "node --test --test-concurrency=1 test/engine.test.js test/api.test.js test/demo.test.js test/e2e.test.js",
     "screenshots": "node scripts/screenshots.js",
     "check:google": "node scripts/check-google.js"
   },
