@@ -8,7 +8,7 @@ h2{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:2;background:#fff;padding:8px 12px}
 
 header{background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:10px 32px}
-header .brand{text-decoration:none;font-size:26px}header nav{display:flex;align-items:center;gap:28px;font-size:17px}header nav a{text-decoration:none;padding:8px 0}header nav a:hover{text-decoration:underline}
+header .brand{text-decoration:none;font-size:26px;display:flex;align-items:center;gap:10px}header nav{display:flex;align-items:center;gap:28px;font-size:17px}header nav a{text-decoration:none;padding:8px 0}header nav a:hover{text-decoration:underline}
 header .try{background:var(--act);font-weight:700;border-radius:6px;padding:10px 18px 8px}header .try:hover{background:#bb2f0e;text-decoration:none}header :focus-visible{outline-color:#fff}
 .board{display:grid;grid-template-columns:minmax(380px,30vw) minmax(0,1fr);min-height:min(calc(100vh - 66px),860px)}
 .panel{background:var(--bar);color:#fff;padding:28px 32px;display:flex;flex-direction:column;gap:20px}
@@ -45,7 +45,7 @@ figcaption,.cap{margin-top:14px;max-width:60ch}
 .side{display:grid;gap:56px}.side .cap{margin-top:24px}
 .features{padding-bottom:96px}.features dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin-top:32px}
 .features dl>div{border-top:1px solid var(--line);padding:22px 0 26px}dt{font-size:21px;font-weight:800;line-height:1.25}dd{margin-top:6px;max-width:52ch}
-footer{background:var(--deep);color:#fff;padding:32px max(32px,calc((100vw - 1176px)/2));font-size:16px;display:grid;gap:8px}footer b{font-weight:800;margin-right:8px}footer p+p{color:#c4d8db;max-width:80ch}
+footer{background:var(--deep);color:#fff;padding:32px max(32px,calc((100vw - 1176px)/2));font-size:16px;display:grid;gap:8px}footer img{vertical-align:middle;margin-right:8px}footer b{font-weight:800;margin-right:8px}footer p+p{color:#c4d8db;max-width:80ch}
 
 @media(max-width:900px){
  .board{grid-template-columns:1fr;min-height:0}.panel{display:contents}
