@@ -1,3 +1,5 @@
+<img src="public/logo.png" width="96" height="96" alt="HeroX logo">
+
 # HeroX
 
 [![Tests](https://github.com/ryaniero/herox/actions/workflows/test.yml/badge.svg)](https://github.com/ryaniero/herox/actions/workflows/test.yml)
