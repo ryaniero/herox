@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>HeroX: delivery planning for small fleets in Singapore</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plan 24 deliveries across Singapore with the real HeroX route planner, running in your browser. Then open the full demo: dispatch, live driver tracking and results.">
+<link rel="canonical" href="https://ryaniero.github.io/herox/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ryaniero.github.io/herox/">
+<meta property="og:title" content="HeroX: delivery planning for small fleets in Singapore">
+<meta property="og:description" content="Plan 24 deliveries with the real route planner, then open the full demo. No sign-up.">
+<meta property="og:image" content="https://ryaniero.github.io/herox/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HeroX planning board with two drivers' routes on a map of Singapore"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<a class="skip" href="#after">Skip the map</a>
+<main>
+<section class="board" aria-label="Try the planner">
+  <div class="panel">
+    <p class="brand">HeroX</p>
+    <h1>Plan a day of deliveries across Singapore</h1>
+    <p class="lede">24 stops, each with a time window. Press Auto-plan to sort them into van routes. This is the app’s own planner, running in your browser.</p>
+    <div class="controls">
+      <fieldset><legend>Vans</legend><div class="seg" id="vans"><label><input type="radio" name="v" value="1"><span>1</span></label><label><input type="radio" name="v" value="2" checked><span>2</span></label><label><input type="radio" name="v" value="3"><span>3</span></label></div></fieldset>
+      <fieldset><legend>Stops each can carry</legend><div class="seg" id="caps"><label><input type="radio" name="c" value="8"><span>8</span></label><label><input type="radio" name="c" value="12" checked><span>12</span></label><label><input type="radio" name="c" value="24"><span>24</span></label></div></fieldset>
+      <button class="go" id="go" type="button">Auto-plan</button>
+    </div>
+    <div class="out" id="out" role="status"><p>24 stops waiting for a route.</p></div>
+    <div class="full">
+      <a class="open" href="https://herox-demo.onrender.com">Open the full demo</a>
+      <p id="wake">No sign-up. You get your own private board.</p>
+    </div>
+  </div>
+  <div class="mapbox"><svg id="map" role="img" aria-label="Map of central Singapore showing 24 delivery stops and the Kallang depot"></svg>
+    <p class="credit">Stop positions are approximate. Distances are estimates, not road routes. Areas: data.gov.sg. Rail: sgraildata.</p></div>
+</section>
+
+<section class="after" id="after">
+  <h2>Then send the vans out</h2>
+  <p class="wide">In the full demo you release a route, drive it from a phone or a second window, and watch the board change as each stop is completed.</p>
+  <figure class="shot plan"><img src="assets/plan.webp" width="1400" height="860" loading="lazy" alt="Planning board: jobs on the left, two drivers' routes on a map of Singapore, stop times on the right"><figcaption><b>The dispatcher</b> imports or adds jobs, auto-plans, adjusts by dragging, and releases each route to its driver.</figcaption></figure>
+  <div class="pair">
+    <figure class="shot phone"><img src="assets/driver.webp" width="412" height="840" loading="lazy" alt="Driver's phone: the next stop with its time window and buttons for arrived, can't complete and navigate"></figure>
+    <div class="side">
+      <p class="cap"><b>The driver</b> sees one stop at a time. They share their location, mark arrivals, and collect a signature as proof.</p>
+      <figure class="shot"><img src="assets/results.webp" width="1400" height="600" loading="lazy" alt="Results page: on-time rate, failed stops, distance and an activity log"><figcaption><b>The results</b> fill in through the day: on-time rate, distance by driver, and a log of every step.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="notes">
+  <div><h2>How it’s built</h2>
+    <dl>
+      <dt>Planner</dt><dd>Places each stop where it costs least, then moves stops and reverses stretches of route until nothing improves. It is a rules-based search, so every plan can be tested.</dd>
+      <dt>Live board</dt><dd>One Node server streams changes to every open screen. Two runtime packages, no build step.</dd>
+      <dt>Access</dt><dd>A driver’s sign-in link opens only their own released stops. Replacing the link signs out their old phones.</dd>
+      <dt>Tests</dt><dd>Planning rules, access control and the whole dispatcher-to-driver flow run on every push, on file storage and Postgres.</dd>
+    </dl>
+    <p><a href="https://github.com/ryaniero/herox">Read the code on GitHub</a></p></div>
+  <div><h2>What’s not proven yet</h2>
+    <ul>
+      <li>It’s a working build with no live customers.</li>
+      <li>It hasn’t been tried on physical phones, or with real Google traffic data.</li>
+      <li>The sample day is a real 24-stop list with names, addresses and contacts removed. Time windows, loads and drivers are made up.</li>
+      <li>Travel times here assume an average of 32 km/h, whatever the traffic.</li>
+    </ul></div>
+</section>
+</main>
+<footer><p>Built by <a href="https://github.com/ryaniero">Ryan Iero</a>, founder of Haelen Labs.</p><p>HeroX is a working name, not affiliated with HeroX PBC or herox.com. Street map in the screenshots: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap.</p></footer>
+<script src="assets/geo.js"></script><script src="assets/engine.js"></script><script src="assets/site.js"></script>
+</body></html>
