@@ -3,7 +3,7 @@
 <title>HeroX</title>
 <meta name="claude:search" content="A live delivery planning and dispatch board for a small fleet in Singapore. Dispatchers add or import jobs, auto-plan routes on a map by time window and vehicle capacity, and release them to drivers. Drivers work through their stops and capture proof of delivery, and every screen updates as it happens. Laid out for phones as well as desktop. Also called a route planner, delivery management system or last-mile logistics app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="HeroX"><meta name="theme-color" content="#0c4650">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="HeroX"><meta name="theme-color" content="#0c4650">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bar:#0c4650;--bg:#ffffff;--panel:#ffffff;--ink:#14262b;--mute:#54686d;--line:#d5dfe0;--soft:#edf4f4;--sea:#a9d5dc;--land:#f8f7f2;--edge:#d3d2c6;--hot:#d93a14;--ok:#11734f;--act:#d93a14}
@@ -25,14 +25,14 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 </style></head><body>
 <style>
 header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:6px 14px;padding:8px 16px;flex-wrap:wrap;flex:none}
-header h1{font-size:21px;font-weight:800;line-height:1.1}header button{background:none;border-color:transparent;color:#fff}header button:hover{background:#ffffff22}
+header h1{font-size:21px;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:8px}header h1 img{flex:none}header button{background:none;border-color:transparent;color:#fff}header button:hover{background:#ffffff22}
 nav{display:flex}nav button{padding:6px 11px;border-radius:0;border-bottom:3px solid transparent}nav [aria-current=page]{border-bottom-color:#ff9b7d}
 #day{display:flex;align-items:center}#day input{background:#ffffff1c;border-color:#ffffff40;color:#fff;color-scheme:dark;width:150px}#day button{padding:6px 12px}
 #live{font-size:14px;display:flex;align-items:center;gap:7px}#live i{width:9px;height:9px;border-radius:9px;background:#ffb59f}#live.on i{background:#6fe3b1}
 #ppl{margin-left:auto;display:flex;gap:6px;--claude-color:#fff}
 main{flex:1;min-height:0;position:relative}
 </style>
-<header><h1>HeroX</h1><nav aria-label="Views"><button data-v="plan">Plan</button><button data-v="drive">Driver</button><button data-v="results">Results</button><button data-v="fleet">Fleet</button></nav>
+<header><h1><img src="logo.png" alt="" width="30" height="30">HeroX</h1><nav aria-label="Views"><button data-v="plan">Plan</button><button data-v="drive">Driver</button><button data-v="results">Results</button><button data-v="fleet">Fleet</button></nav>
 <div id="day"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Delivery date"><button id="next" aria-label="Next day">›</button></div>
 <div id="live" role="status"><i></i><span>Connecting</span></div><div id="ppl"></div></header>
 <div id="demo" hidden></div>
